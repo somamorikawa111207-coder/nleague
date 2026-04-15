@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N.LEAGUE</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #112240;
+    --blue: #1a3a6b;
+    --accent: #e8a020;
+    --accent2: #f5c842;
+    --white: #f0f4ff;
+    --gray: #8899bb;
+    --light: #c8d8f0;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(26,58,107,0.5) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(232,160,32,0.08) 0%, transparent 50%);
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 28px;
+    border-bottom: 2px solid rgba(232,160,32,0.35);
+    background: rgba(10,22,40,0.92);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .league-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.6rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-shadow: 0 0 24px rgba(232,160,32,0.4);
+    line-height: 1;
+  }
+  .logo-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--accent);
+    flex-shrink: 0;
+    box-shadow: 0 0 14px rgba(232,160,32,0.3);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    transition: all .16s;
+    white-space: nowrap;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-outline:hover { background: var(--accent); color: var(--navy); }
+  .btn-solid { background: var(--accent); color: var(--navy); }
+  .btn-solid:hover { background: var(--accent2); }
+  .btn-green { background: var(--green); color: white; border: none; }
+  .btn-green:hover { opacity: 0.85; }
+
+  /* ===== SEASON BAR ===== */
+  .season-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 28px 0;
+    flex-wrap: wrap;
+  }
+  .season-label {
+    font-size: 0.72rem;
+    color: var(--gray);
+    letter-spacing: .08em;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .season-tab {
+    padding: 5px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--blue);
+    background: transparent;
+    color: var(--light);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: all .13s;
+  }
+  .season-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .season-tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== MAIN ===== */
+  .main { padding: 24px 28px 48px; }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    color: var(--light);
+    flex: 1;
+  }
+
+  /* ===== TABLE ===== */
+  #captureArea {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(26,58,107,0.7);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.35);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 600px; }
+  thead tr { background: var(--blue); }
+  thead th {
+    padding: 12px 14px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-align: center;
+    color: var(--light);
+    white-space: nowrap;
+    border-bottom: 2px solid var(--accent);
+  }
+  thead th:nth-child(2) { text-align: left; }
+  tbody tr {
+    border-bottom: 1px solid rgba(26,58,107,0.5);
+    transition: background .12s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(26,58,107,0.35); }
+  tbody tr:nth-child(even) { background: rgba(17,34,64,0.5); }
+  tbody tr:nth-child(even):hover { background: rgba(26,58,107,0.35); }
+  tbody td { padding: 11px 14px; text-align: center; font-size: 0.88rem; }
+  tbody td:nth-child(2) { text-align: left; }
+  .rank-cell {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--gray);
+    width: 36px;
+  }
+  .rank-1 { color: var(--accent); }
+  .rank-2 { color: var(--light); }
+  .rank-3 { color: #c09060; }
+  .team-name { font-weight: 700; color: var(--white); font-size: 0.93rem; }
+  .pts-cell { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--accent); }
+  .badge-1st { background: rgba(232,160,32,0.18); color: var(--accent2); border-radius: 4px; padding: 2px 8px; font-weight: 700; }
+  .badge-2nd { background: rgba(200,216,240,0.12); color: var(--light); border-radius: 4px; padding: 2px 8px; font-weight: 700; }
+  .badge-3rd { background: rgba(192,144,96,0.15); color: #d4a870; border-radius: 4px; padding: 2px 8px; font-weight: 700; }
+  .badge-loss { color: var(--gray); }
+  .no-data { text-align: center; color: var(--gray); padding: 40px 0; font-size: 0.9rem; }
+
+  /* ===== EDIT PANEL ===== */
+  .edit-panel {
+    background: var(--navy2);
+    border: 1.5px solid rgba(232,160,32,0.3);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    animation: fadeDown .2s ease;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .edit-panel h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: .1em;
+    margin-bottom: 14px;
+  }
+  .add-team-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .add-team-row input {
+    background: rgba(10,22,40,0.8);
+    border: 1.5px solid var(--blue);
+    border-radius: 7px;
+    color: var(--white);
+    padding: 8px 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color .13s;
+    width: 180px;
+  }
+  .add-team-row input:focus { border-color: var(--accent); }
+  .divider { border: none; border-top: 1px solid rgba(26,58,107,0.5); margin: 14px 0; }
+  .edit-row-table { width: 100%; border-collapse: collapse; }
+  .edit-row-table th {
+    font-size: 0.73rem;
+    color: var(--gray);
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(26,58,107,0.6);
+    text-align: center;
+  }
+  .edit-row-table th:first-child { text-align: left; }
+  .edit-row-table td { padding: 7px 5px; text-align: center; }
+  .edit-row-table input[type="number"] {
+    width: 58px;
+    background: rgba(10,22,40,0.8);
+    border: 1.5px solid var(--blue);
+    border-radius: 5px;
+    color: var(--white);
+    padding: 5px 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.83rem;
+    text-align: center;
+    outline: none;
+    transition: border-color .13s;
+  }
+  .edit-row-table input[type="number"]:focus { border-color: var(--accent); }
+  .edit-row-table input[type="text"] {
+    width: 110px;
+    background: rgba(10,22,40,0.8);
+    border: 1.5px solid var(--blue);
+    border-radius: 5px;
+    color: var(--white);
+    padding: 5px 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    transition: border-color .13s;
+  }
+  .edit-row-table input[type="text"]:focus { border-color: var(--accent); }
+  .del-btn {
+    background: transparent;
+    border: 1px solid rgba(239,68,68,0.4);
+    color: var(--red);
+    border-radius: 5px;
+    padding: 3px 9px;
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all .13s;
+  }
+  .del-btn:hover { background: rgba(239,68,68,0.15); }
+
+  /* ===== MODAL ===== */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,12,25,0.82);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: var(--navy2);
+    border: 1.5px solid var(--blue);
+    border-radius: 14px;
+    padding: 28px 32px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 16px 64px rgba(0,0,0,0.6);
+    animation: popIn .2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(.94); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: .1em;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .field-group { margin-bottom: 14px; }
+  .field-group label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gray);
+    letter-spacing: .06em;
+    margin-bottom: 5px;
+  }
+  .field-group input {
+    width: 100%;
+    background: rgba(10,22,40,0.8);
+    border: 1.5px solid var(--blue);
+    border-radius: 7px;
+    color: var(--white);
+    padding: 9px 13px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color .14s;
+  }
+  .field-group input:focus { border-color: var(--accent); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .error-msg { color: var(--red); font-size: 0.8rem; margin-top: 5px; display: none; }
+
+  /* ===== SHARE PREVIEW ===== */
+  .share-preview-wrap {
+    text-align: center;
+  }
+  .share-preview-wrap img {
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--blue);
+    margin-bottom: 14px;
+  }
+  .share-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    .league-name { font-size: 1.9rem; }
+    .season-bar, .main { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <span class="league-name">N.LEAGUE</span>
+  <div class="logo-wrap">
+    <img id="logoImg" src="data:image/jpeg;base64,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" alt="名古屋学院ロゴ">
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline" id="loginBtn">編集ログイン</button>
+  </div>
+</header>
+
+<!-- SEASON BAR -->
+<div class="season-bar" id="seasonBar">
+  <span class="season-label">SEASON</span>
+  <button class="btn btn-outline" id="addSeasonBtn" style="display:none;padding:4px 13px;font-size:0.78rem;">＋ シーズン追加</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Edit Panel -->
+  <div class="edit-panel" id="editPanel" style="display:none;">
+    <h3>✏ 編集モード</h3>
+    <div class="add-team-row">
+      <input type="text" id="newTeamName" placeholder="チーム名を入力...">
+      <button class="btn btn-solid" id="addTeamBtn">チーム追加</button>
+      <button class="btn btn-outline" id="logoutBtn" style="margin-left:auto;">ログアウト</button>
+    </div>
+    <hr class="divider">
+    <div id="editRows"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-solid" id="saveBtn">💾 保存</button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="section-title" id="tableTitle">リーグ順位表</div>
+    <button class="btn btn-green" id="shareBtn">📷 画像で保存・共有</button>
+  </div>
+
+  <!-- Capture Area -->
+  <div id="captureArea">
+    <div class="table-wrap">
+      <table id="leagueTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>チーム</th>
+            <th>試合数</th>
+            <th style="color:var(--accent2);">1位</th>
+            <th style="color:var(--light);">2位</th>
+            <th style="color:#d4a870;">3位</th>
+            <th style="color:var(--red);">負け</th>
+            <th style="color:var(--accent);">勝点</th>
+            <th>得点</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="9" class="no-data">シーズンを選択してください</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h2>🔐 編集ログイン</h2>
+    <div class="field-group">
+      <label>パスワード</label>
+      <input type="password" id="pwInput" placeholder="パスワードを入力">
+      <div class="error-msg" id="pwError">パスワードが正しくありません</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="cancelLogin">キャンセル</button>
+      <button class="btn btn-solid" id="confirmLogin">ログイン</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SEASON MODAL -->
+<div class="overlay" id="seasonOverlay">
+  <div class="modal">
+    <h2>📅 シーズン追加</h2>
+    <div class="field-group">
+      <label>シーズン名（例：2024、2024春）</label>
+      <input type="text" id="newSeasonName" placeholder="シーズン名を入力">
+      <div class="error-msg" id="seasonError">シーズン名を入力してください</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="cancelSeason">キャンセル</button>
+      <button class="btn btn-solid" id="confirmSeason">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="overlay" id="shareOverlay">
+  <div class="modal" style="max-width:520px;">
+    <h2>📷 画像として保存</h2>
+    <div class="share-preview-wrap">
+      <img id="previewImg" src="" alt="プレビュー">
+    </div>
+    <div class="share-actions">
+      <button class="btn btn-solid" id="downloadBtn">⬇ ダウンロード</button>
+      <button class="btn btn-outline" id="closeShare">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const PASSWORD = "nagoya2024"; // パスワードはここを変更
+
+let isLoggedIn = false;
+let currentSeason = null;
+
+let data = JSON.parse(localStorage.getItem('nleague_data2') || 'null') || {
+  seasons: {
+    "2024": [
+      { name: "FC名古屋A", first: 5, second: 2, third: 1, loss: 2, goals: 18 },
+      { name: "中央SC",    first: 4, second: 3, third: 2, loss: 1, goals: 15 },
+      { name: "東部FC",    first: 3, second: 2, third: 3, loss: 2, goals: 12 },
+      { name: "西クラブ",  first: 2, second: 3, third: 2, loss: 3, goals: 10 },
+      { name: "南ユナイテッド", first: 1, second: 2, third: 3, loss: 4, goals: 8 },
+    ]
+  }
+};
+
+function save() { localStorage.setItem('nleague_data2', JSON.stringify(data)); }
+function pts(t) { return t.first*3 + t.second*2 + t.third*1; }
+function gp(t)  { return t.first + t.second + t.third + t.loss; }
+
+// ===== SEASONS =====
+function renderSeasons() {
+  const bar = document.getElementById('seasonBar');
+  bar.querySelectorAll('.season-tab').forEach(e => e.remove());
+  const addBtn = document.getElementById('addSeasonBtn');
+  Object.keys(data.seasons).forEach(s => {
+    const tab = document.createElement('button');
+    tab.className = 'season-tab' + (s === currentSeason ? ' active' : '');
+    tab.textContent = s;
+    tab.onclick = () => { currentSeason = s; renderAll(); };
+    bar.insertBefore(tab, addBtn);
+  });
+  addBtn.style.display = isLoggedIn ? '' : 'none';
+  if (!currentSeason && Object.keys(data.seasons).length > 0)
+    currentSeason = Object.keys(data.seasons).slice(-1)[0];
+}
+
+// ===== TABLE =====
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  document.getElementById('tableTitle').textContent =
+    currentSeason ? `${currentSeason} リーグ順位表` : 'リーグ順位表';
+
+  if (!currentSeason || !data.seasons[currentSeason]) {
+    tbody.innerHTML = '<tr><td colspan="9" class="no-data">シーズンを選択してください</td></tr>';
+    return;
+  }
+  const teams = [...data.seasons[currentSeason]].sort((a,b) => pts(b)-pts(a) || b.first-a.first);
+  if (!teams.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="no-data">チームが登録されていません</td></tr>';
+    return;
+  }
+  tbody.innerHTML = teams.map((t,i) => {
+    const r = i+1;
+    const rc = r===1?'rank-1':r===2?'rank-2':r===3?'rank-3':'';
+    return `<tr>
+      <td class="rank-cell ${rc}">${r}</td>
+      <td><span class="team-name">${t.name}</span></td>
+      <td>${gp(t)}</td>
+      <td><span class="badge-1st">${t.first}</span></td>
+      <td><span class="badge-2nd">${t.second}</span></td>
+      <td><span class="badge-3rd">${t.third}</span></td>
+      <td><span class="badge-loss">${t.loss}</span></td>
+      <td class="pts-cell">${pts(t)}</td>
+      <td>${t.goals}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== EDIT =====
+function renderEditRows() {
+  const div = document.getElementById('editRows');
+  if (!currentSeason) { div.innerHTML=''; return; }
+  const teams = data.seasons[currentSeason];
+  div.innerHTML = `<table class="edit-row-table">
+    <tr><th>チーム名</th><th>1位</th><th>2位</th><th>3位</th><th>負け</th><th>得点</th><th></th></tr>
+    ${teams.map((t,i)=>`<tr>
+      <td><input type="text" value="${t.name}" oninput="data.seasons[currentSeason][${i}].name=this.value"></td>
+      <td><input type="number" min="0" value="${t.first}" oninput="data.seasons[currentSeason][${i}].first=+this.value||0;renderTable()"></td>
+      <td><input type="number" min="0" value="${t.second}" oninput="data.seasons[currentSeason][${i}].second=+this.value||0;renderTable()"></td>
+      <td><input type="number" min="0" value="${t.third}" oninput="data.seasons[currentSeason][${i}].third=+this.value||0;renderTable()"></td>
+      <td><input type="number" min="0" value="${t.loss}" oninput="data.seasons[currentSeason][${i}].loss=+this.value||0;renderTable()"></td>
+      <td><input type="number" min="0" value="${t.goals}" oninput="data.seasons[currentSeason][${i}].goals=+this.value||0;renderTable()"></td>
+      <td><button class="del-btn" onclick="removeTeam(${i})">削除</button></td>
+    </tr>`).join('')}
+  </table>`;
+}
+
+function removeTeam(i) {
+  if (!confirm('このチームを削除しますか？')) return;
+  data.seasons[currentSeason].splice(i,1);
+  renderAll();
+}
+
+function renderAll() { renderSeasons(); renderTable(); if(isLoggedIn) renderEditRows(); }
+
+// ===== LOGIN =====
+document.getElementById('loginBtn').onclick = () => {
+  document.getElementById('loginOverlay').classList.add('show');
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwError').style.display='none';
+  setTimeout(()=>document.getElementById('pwInput').focus(),80);
+};
+document.getElementById('cancelLogin').onclick = () => document.getElementById('loginOverlay').classList.remove('show');
+document.getElementById('confirmLogin').onclick = doLogin;
+document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogin() {
+  if (document.getElementById('pwInput').value === PASSWORD) {
+    isLoggedIn = true;
+    document.getElementById('loginOverlay').classList.remove('show');
+    const lb = document.getElementById('loginBtn');
+    lb.textContent = '編集中 ✓'; lb.style.color='var(--green)'; lb.style.borderColor='var(--green)';
+    document.getElementById('editPanel').style.display='';
+    renderAll();
+  } else {
+    document.getElementById('pwError').style.display='block';
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+document.getElementById('logoutBtn').onclick = () => {
+  isLoggedIn = false;
+  const lb = document.getElementById('loginBtn');
+  lb.textContent='編集ログイン'; lb.style.color=''; lb.style.borderColor='';
+  document.getElementById('editPanel').style.display='none';
+  renderAll();
+};
+
+// ===== ADD TEAM =====
+document.getElementById('addTeamBtn').onclick = () => {
+  const name = document.getElementById('newTeamName').value.trim();
+  if (!name || !currentSeason) return;
+  data.seasons[currentSeason].push({name,first:0,second:0,third:0,loss:0,goals:0});
+  document.getElementById('newTeamName').value='';
+  renderAll();
+};
+document.getElementById('newTeamName').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('addTeamBtn').click(); });
+
+// ===== SAVE =====
+document.getElementById('saveBtn').onclick = () => {
+  save();
+  const btn = document.getElementById('saveBtn');
+  btn.textContent='✓ 保存しました'; btn.style.background='var(--green)';
+  setTimeout(()=>{ btn.textContent='💾 保存'; btn.style.background=''; },1800);
+  renderAll();
+};
+
+// ===== ADD SEASON =====
+document.getElementById('addSeasonBtn').onclick = () => {
+  document.getElementById('seasonOverlay').classList.add('show');
+  document.getElementById('newSeasonName').value='';
+  document.getElementById('seasonError').style.display='none';
+  setTimeout(()=>document.getElementById('newSeasonName').focus(),80);
+};
+document.getElementById('cancelSeason').onclick = () => document.getElementById('seasonOverlay').classList.remove('show');
+document.getElementById('confirmSeason').onclick = doAddSeason;
+document.getElementById('newSeasonName').addEventListener('keydown',e=>{ if(e.key==='Enter') doAddSeason(); });
+
+function doAddSeason() {
+  const name = document.getElementById('newSeasonName').value.trim();
+  const err = document.getElementById('seasonError');
+  if (!name) { err.textContent='シーズン名を入力してください'; err.style.display='block'; return; }
+  if (data.seasons[name]) { err.textContent='そのシーズン名は既に存在します'; err.style.display='block'; return; }
+  data.seasons[name]=[];
+  currentSeason=name;
+  save();
+  document.getElementById('seasonOverlay').classList.remove('show');
+  renderAll();
+}
+
+// ===== SHARE / SCREENSHOT =====
+let capturedDataURL = null;
+
+document.getElementById('shareBtn').onclick = async () => {
+  const btn = document.getElementById('shareBtn');
+  btn.textContent = '⏳ 生成中...'; btn.disabled = true;
+  try {
+    const canvas = await html2canvas(document.getElementById('captureArea'), {
+      backgroundColor: '#0a1628',
+      scale: 2,
+      useCORS: true,
+      logging: false
+    });
+    capturedDataURL = canvas.toDataURL('image/png');
+    document.getElementById('previewImg').src = capturedDataURL;
+    document.getElementById('shareOverlay').classList.add('show');
+  } catch(e) {
+    alert('画像の生成に失敗しました: ' + e.message);
+  } finally {
+    btn.textContent = '📷 画像で保存・共有'; btn.disabled = false;
+  }
+};
+
+document.getElementById('downloadBtn').onclick = () => {
+  if (!capturedDataURL) return;
+  const a = document.createElement('a');
+  a.href = capturedDataURL;
+  a.download = `nleague_${currentSeason||'table'}.png`;
+  a.click();
+};
+
+document.getElementById('closeShare').onclick = () => document.getElementById('shareOverlay').classList.remove('show');
+
+// Overlay background click to close
+['loginOverlay','seasonOverlay','shareOverlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target===this) this.classList.remove('show');
+  });
+});
+
+// ===== INIT =====
+renderAll();
+</script>
+</body>
+</html>
